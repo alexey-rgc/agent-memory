@@ -2,9 +2,11 @@
 
 Give Claude Code and Codex the same personal notes across projects. Each person gets an empty Markdown store on their own computer. Share this kit with colleagues. Keep each person's store private.
 
+**The optional memory curator is an Orca bot.** It reviews approved sources and maintains your notes. The installer sets up local recall and manual saves. It leaves bot creation and scheduling to you. You can [adapt the curator for another self-managed bot](#use-another-self-managed-bot).
+
 ## Install in two minutes
 
-Unzip the download in a folder you trust. Use a normal user account on macOS or Linux with Python 3.11+ and the CLI for each client you choose. No admin access, database, Python packages or hosted service are needed. If Python is missing and you already use uv, run `uv python install 3.11`.
+Clone this repository or [download the ZIP](https://github.com/alexey-rgc/agent-memory/archive/refs/heads/main.zip) and extract it in a folder you trust. Use a normal user account on macOS or Linux with Python 3.11+ and the CLI for each client you choose. No admin access, database, Python packages or hosted service are needed. If Python is missing and you already use uv, run `uv python install 3.11`.
 
 **With an agent** open the extracted folder in Claude Code or Codex and paste this request.
 
@@ -82,8 +84,34 @@ Skip this section for manual saves. No background task runs by default. The supp
 
 1. Set up local Git with an initial commit as above. A remote is optional. Ensure Git identity and Python 3.11+ as `python3` are available to the curator.
 2. In `~/.agent-memory`, review `curator/role.md`, `sources.md` inside that folder, the daily and weekly prompts, execution permissions and `curator/config.json`. Set your project and profile paths. Optional GitHub, Linear and Wispr sources start off. The switches do not disable local transcript collection. Keep `.work/` private and ignored. The usage helper measures fallback file access and cannot measure all MCP use.
-3. If approved, run `python3 tools/week.py mark`, then test `sh curator/run.sh daily` with Claude Code and inspect `.work/`. The manual run can commit and push. Use a disposable store to rehearse first.
-4. Only after reviewing the result, optionally schedule with `sh curator/schedule-macos.sh` on macOS. Remove with `sh curator/schedule-macos.sh remove`. For Orca instead, configure a dedicated bot using the role file, then run `sh curator/schedule-orca.sh Europe/London` with your timezone. Manage those automations in Orca. Choose one scheduler.
+3. Rehearse with a disposable store, synthetic inputs and no remote. Confirm the bot can lint a draft and deliver a private report. Before the first real schedule, run `python3 tools/week.py mark` from the store to establish the weekly baseline. Choose one scheduler.
+
+### Set up the Orca bot
+
+1. Create a dedicated Orca bot named `memory-curator`. Set its working directory to your installed store, usually `~/.agent-memory`. Use the installed `curator/role.md` as its standing instructions. The installer fills in your local paths there.
+2. Give the bot read access only to approved sources and write access only to the store. Use a private Home Chat for reports and owner replies. Check that the bot can run the local Git, Python and shell helpers.
+3. With the Orca CLI available, run the following **once** from the store. Substitute your timezone and bot name. This registers two automations for an existing bot.
+
+```sh
+cd ~/.agent-memory
+sh curator/schedule-orca.sh Europe/London memory-curator
+```
+
+Check the automations in Orca. The weekday run starts at 17:30 when the precheck allows it. Sunday’s 20:00 run prepares the weekly summary. Reply in Home Chat to request corrections. Pause or remove the automations in Orca when needed.
+
+### Use another self-managed bot
+
+Keep the Markdown rules and adapt the integration to your bot. Start with the installed files in `~/.agent-memory`.
+
+| What to adapt | How |
+| --- | --- |
+| Bot instructions | Load `curator/role.md` as standing instructions. Set the working directory to the private store and replace Orca-specific tool names and paths with your own. |
+| Sources and permissions | Review `curator/sources.md` and `curator/config.json`. Adapt `tools/collect.py` if your bot stores sessions in another format. Remove unsupported connectors and keep write access scoped to the store. |
+| Weekday job | Use your scheduler to run `sh tools/precheck.sh`. On exit 0, send the bot `[memory-curator] Daily run. Read curator/daily.md and follow it exactly.` Skip on exit 1 and report unexpected failures. |
+| Weekly review | Send `[memory-curator] Weekly run. Read curator/weekly.md and follow Part 1 exactly.` Deliver the summary privately. Only an authenticated owner reply should trigger Part 2. |
+| Backup and reporting | Decide whether to permit Git pushes before adding an origin. Replace Home Chat with your own private inbox. Keep the draft, lint and review steps, and prevent overlapping runs. |
+
+For a working example outside Orca, inspect `curator/run.sh`. It invokes Claude Code headlessly and saves reports in `.work/`. Adapt its command, permissions and reporting for another runtime. To use that Claude Code example on macOS, run `sh curator/schedule-macos.sh` after testing. Run `sh curator/schedule-macos.sh remove` to unschedule it.
 
 ## Verify the source
 
