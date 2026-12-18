@@ -1,0 +1,10 @@
+{
+  "projects_dir": "~/Coding",
+  "claude_dir": "~/.claude",
+  "codex_dir": "~/.codex",
+  "sources": {
+    "github": false,
+    "linear_via_orca": false,
+    "wispr_flow": false
+  }
+}

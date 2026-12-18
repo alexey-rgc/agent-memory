@@ -1,0 +1,24 @@
+# Local private checkout and working data
+/private
+/.agent-memory
+/.work/
+/curator/
+/org/
+/project/
+/lesson/
+/decision/
+/preference/
+/reference/
+/INDEX.md
+/RULES.md
+/tools/
+
+# Local release archives, environment and build files
+*.zip
+*.tar.gz
+.DS_Store
+__pycache__/
+*.pyc
+.env
+.env.*
+.venv/
